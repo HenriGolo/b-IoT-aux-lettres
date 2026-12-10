@@ -1,8 +1,7 @@
-from distanceSensor import *
-from camera import *
-
-import time
 import threading
+
+from camera import *
+from distanceSensor import *
 
 
 def take_photos():
@@ -16,7 +15,7 @@ def check_distance():
         time.sleep(0.5)
         dist = distance()
         print("Measured Distance = %.1f cm" % dist)
-        
+
         if (dist < 50):
             takePhoto()
 
@@ -38,4 +37,3 @@ if __name__ == "__main__":
 
     photo_thread.join()
     sensor_thread.join()
-    
