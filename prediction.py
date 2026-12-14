@@ -1,7 +1,13 @@
 from ultralytics import YOLO
 
-# Charger votre modèle personnalisé
 model = YOLO('Models/best.pt')
 
-# Prédire sur une image
-results = model.predict(source='Dataset/images/test/test_000087.jpg',  conf=0.50, save=True)
+def analyseImage(imagePath):
+    results = model.predict(source=imagePath,  conf=0.50, save=False)
+    for result in results:
+        class_ids = result.boxes.cls.int().tolist()
+        recognized_classes = sorted({result.names[class_id] for class_id in class_ids})
+    return recognized_classes
+
+if __name__ == "__main__":
+    print(analyseImage('Dataset/images/test/test_000087.jpg'))
