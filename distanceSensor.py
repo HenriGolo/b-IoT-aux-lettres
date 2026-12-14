@@ -2,50 +2,59 @@ import time
 
 import RPi.GPIO as GPIO
 
-# GPIO Mode (BOARD / BCM)
-GPIO.setmode(GPIO.BCM)
 
-# set GPIO Pins
-GPIO_TRIGGER = 23
-GPIO_ECHO = 24
+class UltrasonicDistanceSensor:
+    GPIO_TRIGGER = 23
+    GPIO_ECHO = 24
+    SOUND_SPEED = 34300  # cm/s, dans l'air
 
-# set GPIO direction (IN / OUT)
-GPIO.setup(GPIO_TRIGGER, GPIO.OUT)
-GPIO.setup(GPIO_ECHO, GPIO.IN)
+    def __init__(self, trigger_pin: int = GPIO_TRIGGER, echo_pin: int = GPIO_ECHO):
+        # set GPIO Pins
+        self.trigger = trigger_pin
+        self.echo = echo_pin
+        self._setup_done = False
 
+    def setup(self, force: bool = False) -> None:
+        if not self._setup_done or force:
+            # GPIO Mode (BOARD / BCM)
+            GPIO.setmode(GPIO.BCM)
+            # set GPIO direction (IN / OUT)
+            GPIO.setup(self.trigger, GPIO.OUT)
+            GPIO.setup(self.echo, GPIO.IN)
+            self._setup_done = True
 
-def distance():
-    # set Trigger to HIGH
-    GPIO.output(GPIO_TRIGGER, True)
+    def get_distance(self) -> int:
+        self.setup()
 
-    # set Trigger after 0.01ms to LOW
-    time.sleep(0.00001)
-    GPIO.output(GPIO_TRIGGER, False)
+        # set Trigger to HIGH
+        GPIO.output(GPIO_TRIGGER, True)
 
-    startTime = 0
-    stopTime = 0
+        # set Trigger after 0.01ms to LOW
+        time.sleep(0.00001)
+        GPIO.output(GPIO_TRIGGER, False)
 
-    # save StartTime
-    while GPIO.input(GPIO_ECHO) == 0:
-        startTime = time.time()
+        startTime = 0
+        stopTime = 0
 
-    # save time of arrival
-    while GPIO.input(GPIO_ECHO) == 1:
-        stopTime = time.time()
+        # save StartTime
+        while GPIO.input(GPIO_ECHO) == 0:
+            startTime = time.time()
 
-    # time difference between start and arrival
-    timeElapsed = stopTime - startTime
-    # multiply with the sonic speed (34300 cm/s)
-    # and divide by 2, because there and back
-    distance = (timeElapsed * 34300) / 2
+        # save time of arrival
+        while GPIO.input(GPIO_ECHO) == 1:
+            stopTime = time.time()
 
-    return distance
+        # time difference between start and arrival
+        timeElapsed = stopTime - startTime
+        # multiply with the sonic speed and divide by 2, because there and back
+        return (timeElapsed * self.SOUND_SPEED) / 2
 
 
 if __name__ == '__main__':
     try:
+        sensor = UltrasonicDistanceSensor()
         while True:
-            dist = distance()
+            dist = sensor.get_distance()
             print("Measured Distance = %.1f cm" % dist)
             time.sleep(0.5)
 

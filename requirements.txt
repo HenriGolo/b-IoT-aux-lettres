@@ -1,3 +1,4 @@
 picamzero
+pillow
 RPi.GPIO
 ultralytics
