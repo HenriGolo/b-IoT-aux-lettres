@@ -15,6 +15,11 @@ class UltrasonicDistanceSensor:
         self._setup_done = False
 
     def setup(self, force: bool = False) -> None:
+        """
+        Sets the sensor up, assigning the correct pins to the correct functions
+        Args:
+            force (bool, optional): should the setup be forced even if already completed before. Defaults to False.
+        """
         if not self._setup_done or force:
             # GPIO Mode (BOARD / BCM)
             GPIO.setmode(GPIO.BCM)
@@ -24,6 +29,11 @@ class UltrasonicDistanceSensor:
             self._setup_done = True
 
     def get_distance(self) -> int:
+        """
+        Computed and returns the sensed distance (in cm)
+        Returns:
+            int: the sensed distanced in cm
+        """
         self.setup()
 
         # set Trigger to HIGH

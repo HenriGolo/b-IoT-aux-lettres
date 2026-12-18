@@ -24,6 +24,10 @@ class BIoT:
         self.camera_timer = camera_timer
 
     def start(self):
+        """
+        Starts the program, creating a thread to check the distance regularly for incoming deliveries 
+        and one to take a photo regularly for missed deliveries
+        """
         distance_thread = threading.Thread(
             target=self.get_distance,
             name='distance',
@@ -34,27 +38,40 @@ class BIoT:
             name='camera',
             daemon=True,
         )
-        # Commencer les threads
+        # Start the threads
         distance_thread.start()
         camera_thread.start()
-        # Attendre leur complétion
+        # Wait for their completion
         distance_thread.join()
         camera_thread.join()
 
     def get_distance(self) -> int:
+        """
+        Computes and returns the sensed distance
+        Returns:
+            int: the sensed distance
+        """
         time.sleep(self.distance_timer)
         distance = (self.distance_sensor.get_distance())
         print(distance)
         return distance
 
     def take_photo(self) -> os.PathLike:
+        """
+        Takes a photo and returns its saving location
+        Returns:
+            os.PathLike: the path of the saved photo
+        """
         time.sleep(self.camera_timer)
         path = self.camera_sensor.take_photo()
         print(f'Image sauvegardée {path}')
         return path
 
     def combine(self):
-        if self.get_distance() > self.distance_threshold:
+        """
+        Takes and display a photo if the sensed distance is below the threshold
+        """
+        if self.get_distance() <= self.distance_threshold:
             image = Image.open(path := self.take_photo())
             image.show()
 

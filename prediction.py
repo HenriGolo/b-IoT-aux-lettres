@@ -4,6 +4,14 @@ model = YOLO('Models/best.pt')
 
 
 def analyseImage(imagePath):
+    """
+    Analyses an image and returns the recognised classes
+    Args:
+        imagePath (String): the path of the image to analyse
+
+    Returns:
+        List: a list of the names of the recognised classes
+    """
     results = model.predict(source=imagePath, conf=0.50, save=False)
     if not results:
         return []
