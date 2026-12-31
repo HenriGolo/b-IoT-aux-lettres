@@ -1,16 +1,17 @@
+import os
 from ultralytics import YOLO
 
 model = YOLO('Models/best.pt')
 
 
-def analyseImage(imagePath):
+def analyseImage(imagePath : os.PathLike) -> list[str]:
     """
     Analyses an image and returns the recognised classes
     Args:
-        imagePath (String): the path of the image to analyse
+        imagePath (os.PathLike): the path of the image to analyse
 
     Returns:
-        List: a list of the names of the recognised classes
+        List (list[str]): a list of the names of the recognised classes
     """
     results = model.predict(source=imagePath, conf=0.50, save=False)
     if not results:

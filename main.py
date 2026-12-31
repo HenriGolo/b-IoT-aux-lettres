@@ -5,7 +5,7 @@ from PIL import Image
 
 from camera import CameraSensor
 from distanceSensor import UltrasonicDistanceSensor
-
+from prediction import analyseImage
 
 class BIoT:
     def __init__(
@@ -66,6 +66,17 @@ class BIoT:
         path = self.camera_sensor.take_photo()
         print(f'Image sauvegardée {path}')
         return path
+    
+    def analyse_photo(self, imagePath : os.PathLike) -> list[str]:
+        """
+        Analyses a photo and predicts the object on it
+        Args:
+            imagePath (os.PathLike): Image path
+
+        Returns:
+            list[str]: Classes detected
+        """
+        return analyseImage(imagePath)
 
     def combine(self):
         """
