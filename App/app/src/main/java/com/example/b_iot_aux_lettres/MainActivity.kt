@@ -18,6 +18,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.b_iot_aux_lettres.data.network.PiWebSocket
+import org.json.JSONObject
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,10 +34,19 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MainScreen() {
+    // Connection
     var isConnected by remember { mutableStateOf(false) }
     var isConnecting by remember { mutableStateOf(false) }
     var piAddress by remember { mutableStateOf("") }
     var connectionMessage by remember { mutableStateOf("") }
+
+    // Preview
+    var previewImage by remember {
+        mutableStateOf<android.graphics.Bitmap?>(null)
+    }
+    var previewText by remember {
+        mutableStateOf("No image received")
+    }
 
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
 
@@ -50,7 +63,28 @@ fun MainScreen() {
 
             override fun onMessage(message: String) {
                 mainHandler.post {
-                    // Handle messages received from Raspberry Pi
+                    try {
+                        val response = JSONObject(message)
+
+                        if (response.optBoolean("success")) {
+                            val imageData = android.util.Base64.decode(
+                                response.getString("image"),
+                                android.util.Base64.DEFAULT
+                            )
+
+                            previewImage = android.graphics.BitmapFactory.decodeByteArray(
+                                imageData, 0, imageData.size
+                            )
+
+                            previewText = response.optString("text", "")
+
+                        } else {
+                            previewText = response.optString("error", "Request failed")
+                        }
+
+                    } catch (e: Exception) {
+                        previewText = "Failed to process preview"
+                    }
                 }
             }
 
@@ -250,16 +284,25 @@ fun MainScreen() {
                                 ),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(
-                                text = "No image received",
-                                color = Color.Gray
-                            )
+                            if (previewImage != null) {
+                                Image(
+                                    bitmap = previewImage!!.asImageBitmap(),
+                                    contentDescription = "Camera preview",
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Fit
+                                )
+                            } else {
+                                Text(
+                                    text = "No image received",
+                                    color = Color.Gray
+                                )
+                            }
                         }
 
                         Spacer(modifier = Modifier.height(12.dp))
 
                         Text(
-                            text = "",
+                            text = previewText,
                             fontSize = 13.sp,
                             color = Color.Gray,
                             modifier = Modifier.fillMaxWidth()
@@ -270,12 +313,25 @@ fun MainScreen() {
                 // Refresh preview
                 Button(
                     onClick = {
-                        // Refresh preview logic
+                        if (isConnected) {
+                            val command = JSONObject()
+                                .put("command", "refresh_preview")
+                                .toString()
+
+                            val sent = piWebSocket.send(command)
+
+                            if (sent) {
+                                previewText = "Updating preview..."
+                            } else {
+                                previewText = "Failed to send refresh request"
+                            }
+                        } else {
+                            previewText = "Not connected to Raspberry Pi"
+                        }
                     },
-                    modifier = Modifier.fillMaxWidth(),
                     enabled = isConnected
                 ) {
-                    Text("Refresh preview")
+                    Text("Refresh Preview")
                 }
             }
         }
