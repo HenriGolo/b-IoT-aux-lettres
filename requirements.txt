@@ -2,3 +2,6 @@ picamzero
 pillow
 RPi.GPIO
 ultralytics
+fastapi
+uvicorn[standard]
+websockets
